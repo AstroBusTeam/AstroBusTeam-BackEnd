@@ -1,4 +1,6 @@
 using System.Net.Mime;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Attributes;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Extensions;
 using AstroBusTeamBackEnd.Alerts.Application.Services;
 using AstroBusTeamBackEnd.Alerts.Domain.Model.Queries;
 using AstroBusTeamBackEnd.Alerts.Domain.Model.ValueObjects;
@@ -25,6 +27,7 @@ namespace AstroBusTeamBackEnd.Alerts.Interfaces.REST;
 public class DeliveriesController(
     IDeliveryCommandService deliveryCommandService,
     IDeliveryQueryService deliveryQueryService,
+    IAlertQueryService alertQueryService,
     IStringLocalizer<SharedResource> localizer,
     ILogger<DeliveriesController> logger)
     : ControllerBase
@@ -44,6 +47,24 @@ public class DeliveriesController(
     public async Task<ActionResult> CreateDelivery([FromBody] CreateDeliveryResource resource,
         CancellationToken cancellationToken)
     {
+        // un conductor solo puede crear entregas si su token trae el driver_id
+        var principal = HttpContext.GetPrincipal();
+        if (!principal.IsStaff())
+        {
+            if (!principal.TryGetDriverId(out var ownDriverId))
+                return Problem(
+                    title: localizer["ForbiddenTitle"].Value,
+                    detail: localizer["DriverIdentityMissingDetail"].Value,
+                    statusCode: 403);
+            // y solo sobre alertas que son suyas
+            var alert = await alertQueryService.Handle(new GetAlertByIdQuery(resource.AlertId), cancellationToken);
+            if (alert is null || !alert.IsOwnedBy(ownDriverId))
+                return Problem(
+                    title: localizer["ForbiddenTitle"].Value,
+                    detail: localizer["RecordNotOwnedDetail"].Value,
+                    statusCode: 403);
+        }
+
         try
         {
             var command = CreateDeliveryCommandFromResourceAssembler.ToCommandFromResource(resource);
@@ -79,6 +100,7 @@ public class DeliveriesController(
 
     /// <param name="cancellationToken">Token to cancel the asynchronous operation.</param>
     /// <returns>A response as an action result containing the deliveries.</returns>
+    [Authorize("admin", "operator")]
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<DeliveryResource>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
@@ -106,6 +128,7 @@ public class DeliveriesController(
     /// <returns>
     ///     A response as an action result containing the delivery, or not found if it was not found.
     /// </returns>
+    [Authorize("admin", "operator")]
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(DeliveryResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

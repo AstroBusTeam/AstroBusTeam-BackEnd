@@ -6,7 +6,7 @@ using AstroBusTeamBackEnd.Fleet.Domain.Model.Commands;
 using AstroBusTeamBackEnd.Fleet.Domain.Model.ValueObjects;
 using AstroBusTeamBackEnd.Iam.Domain.Model.Aggregates;
 using AstroBusTeamBackEnd.Iam.Domain.Model.Commands;
-using AstroBusTeamBackEnd.Iam.Domain.Services;
+using AstroBusTeamBackEnd.Iam.Application.Internal.OutboundServices;
 using AstroBusTeamBackEnd.Operations.Domain.Model.Aggregates;
 using AstroBusTeamBackEnd.Operations.Domain.Model.Commands;
 using AstroBusTeamBackEnd.Operations.Domain.Model.ValueObjects;
@@ -188,11 +188,11 @@ public static class SampleData
     /// <summary>
     ///     Gets the sample users. The passwords are only for local tests.
     /// </summary>
-    public static IReadOnlyList<User> Users() =>
+    public static IReadOnlyList<User> Users(IHashingService hashingService) =>
     [
-        new User(new CreateUserCommand("admin", PasswordHasher.Hash("Admin#2026"), "admin", null, true)),
-        new User(new CreateUserCommand("operador", PasswordHasher.Hash("Operador#2026"), "operator", null, true)),
-        new User(new CreateUserCommand("msilva", PasswordHasher.Hash("Conductor#2026"), "driver", 1, true))
+        new User(new CreateUserCommand("admin", hashingService.HashPassword("Admin#2026"), "admin", null, true)),
+        new User(new CreateUserCommand("operador", hashingService.HashPassword("Operador#2026"), "operator", null, true)),
+        new User(new CreateUserCommand("msilva", hashingService.HashPassword("Conductor#2026"), "driver", 1, true))
     ];
 
     /// <summary>

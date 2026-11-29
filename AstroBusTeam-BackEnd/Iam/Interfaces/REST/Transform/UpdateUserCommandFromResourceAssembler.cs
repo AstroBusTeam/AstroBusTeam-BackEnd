@@ -1,4 +1,4 @@
-using AstroBusTeamBackEnd.Iam.Domain.Services;
+using AstroBusTeamBackEnd.Iam.Application.Internal.OutboundServices;
 using AstroBusTeamBackEnd.Iam.Domain.Model.Commands;
 using AstroBusTeamBackEnd.Iam.Interfaces.REST.Resources;
 
@@ -12,11 +12,12 @@ public static class UpdateUserCommandFromResourceAssembler
     /// <summary>
     ///     Converts the resource into a command.
     /// </summary>
-    public static UpdateUserCommand ToCommandFromResource(int id, UpdateUserResource resource) =>
+    public static UpdateUserCommand ToCommandFromResource(int id, UpdateUserResource resource,
+        IHashingService hashingService) =>
         new UpdateUserCommand(
             id,
             resource.Username,
-            resource.Password is null ? null : PasswordHasher.Hash(resource.Password),
+            resource.Password is null ? null : hashingService.HashPassword(resource.Password),
             resource.Role,
             resource.DriverId,
             resource.Active);

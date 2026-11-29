@@ -12,7 +12,7 @@ public interface IAlertRepository : IBaseRepository<Alert>
     /// <summary>
     ///     Find all alerts, optionally filtered, ordered by identifier
     /// </summary>
-    Task<IEnumerable<Alert>> FindAllAsync(AlertStatus? status = null, CancellationToken cancellationToken = default);
+    Task<IEnumerable<Alert>> FindAllAsync(AlertStatus? status = null, int? driverId = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     ///     Find an alert by code.

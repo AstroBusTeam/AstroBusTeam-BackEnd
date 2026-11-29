@@ -1,3 +1,4 @@
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using System.Net.Mime;
 using AstroBusTeamBackEnd.Fleet.Application.Services;
 using AstroBusTeamBackEnd.Fleet.Domain.Model.Queries;
@@ -37,6 +38,7 @@ public class AssignmentsController(
     /// <returns>
     ///     A response as an action result containing the created assignment, or an error response if it was not created.
     /// </returns>
+    [Authorize("admin", "operator")]
     [HttpPost]
     [ProducesResponseType(typeof(AssignmentResource), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
@@ -127,6 +129,7 @@ public class AssignmentsController(
     /// <param name="id">The assignment ID</param>
     /// <param name="cancellationToken">Token to cancel the asynchronous operation.</param>
     /// <returns>An empty JSON object when the assignment was deleted, or an error response.</returns>
+    [Authorize("admin", "operator")]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
@@ -160,6 +163,7 @@ public class AssignmentsController(
     /// <param name="resource">The resource with the new status.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The updated assignment.</returns>
+    [Authorize("admin", "operator")]
     [HttpPut("{id}")]
     [ProducesResponseType(typeof(AssignmentResource), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]

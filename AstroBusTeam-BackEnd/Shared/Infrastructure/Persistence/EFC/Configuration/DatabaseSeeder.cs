@@ -1,5 +1,6 @@
 using AstroBusTeamBackEnd.Alerts.Domain.Model.Aggregates;
 using AstroBusTeamBackEnd.Fleet.Domain.Model.Aggregates;
+using AstroBusTeamBackEnd.Iam.Application.Internal.OutboundServices;
 using AstroBusTeamBackEnd.Iam.Domain.Model.Aggregates;
 using AstroBusTeamBackEnd.Operations.Domain.Model.Aggregates;
 using Microsoft.EntityFrameworkCore;
@@ -18,8 +19,10 @@ public static class DatabaseSeeder
     ///     Seeds every empty table with its sample data.
     /// </summary>
     /// <param name="context">The database context.</param>
+    /// <param name="hashingService">The service that hashes the passwords of the sample users.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    public static async Task SeedAsync(AppDbContext context, CancellationToken cancellationToken = default)
+    public static async Task SeedAsync(AppDbContext context, IHashingService hashingService,
+        CancellationToken cancellationToken = default)
     {
         if (!await context.Set<ControlCenter>().AnyAsync(cancellationToken))
         {
@@ -47,7 +50,7 @@ public static class DatabaseSeeder
 
         if (!await context.Set<User>().AnyAsync(cancellationToken))
         {
-            await context.Set<User>().AddRangeAsync(SampleData.Users(), cancellationToken);
+            await context.Set<User>().AddRangeAsync(SampleData.Users(hashingService), cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
         }
 

@@ -1,3 +1,4 @@
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using System.Net.Mime;
 using AstroBusTeamBackEnd.Alerts.Application.Services;
 using AstroBusTeamBackEnd.Alerts.Domain.Model.Queries;
@@ -82,6 +83,7 @@ public class RecipientsController(
     /// <returns>
     ///     A response as an action result containing the updated recipient, or an error response if it was not updated.
     /// </returns>
+    [Authorize("admin", "operator")]
     [HttpPut("{id}")]
     [ProducesResponseType(typeof(RecipientResource), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]

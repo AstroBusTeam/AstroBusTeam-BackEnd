@@ -6,6 +6,7 @@ using AstroBusTeamBackEnd.Alerts.Domain.Model.Queries;
 using AstroBusTeamBackEnd.Alerts.Interfaces.REST.Resources;
 using AstroBusTeamBackEnd.Alerts.Interfaces.REST.Transform;
 using AstroBusTeamBackEnd.Resources;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
@@ -28,6 +29,7 @@ public class NotificationChannelsController(
     /// <summary>
     ///     Creates a notification channel.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpPost]
     [ProducesResponseType(typeof(NotificationChannelResource), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
@@ -104,6 +106,7 @@ public class NotificationChannelsController(
     /// <summary>
     ///     Updates a notification channel.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpPut("{id}")]
     [ProducesResponseType(typeof(NotificationChannelResource), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
@@ -141,6 +144,7 @@ public class NotificationChannelsController(
     /// <summary>
     ///     Deletes a notification channel.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]

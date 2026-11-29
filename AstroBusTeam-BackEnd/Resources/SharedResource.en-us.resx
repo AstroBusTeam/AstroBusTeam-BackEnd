@@ -1566,4 +1566,58 @@
     <data name="UpdateAssignmentDescription" xml:space="preserve">
         <value>Changes the status and the end date of an assignment, for example to release the driver and the vehicle.</value>
     </data>
+    <data name="UnauthorizedTitle" xml:space="preserve">
+        <value>Unauthorized</value>
+    </data>
+    <data name="UnauthorizedDetail" xml:space="preserve">
+        <value>A valid bearer token is required. Sign in and send it in the Authorization header.</value>
+    </data>
+    <data name="ForbiddenTitle" xml:space="preserve">
+        <value>Forbidden</value>
+    </data>
+    <data name="ForbiddenDetail" xml:space="preserve">
+        <value>Your role is not allowed to perform this operation.</value>
+    </data>
+    <data name="RequiredSignInUsername" xml:space="preserve">
+        <value>The username is required.</value>
+    </data>
+    <data name="RequiredSignInPassword" xml:space="preserve">
+        <value>The password is required.</value>
+    </data>
+    <data name="SignInUnauthorizedTitle" xml:space="preserve">
+        <value>Invalid credentials</value>
+    </data>
+    <data name="SignInInvalidCredentials" xml:space="preserve">
+        <value>The username or the password is incorrect.</value>
+    </data>
+    <data name="SignInForbiddenTitle" xml:space="preserve">
+        <value>User not allowed</value>
+    </data>
+    <data name="SignInInactiveUser" xml:space="preserve">
+        <value>The user is inactive.</value>
+    </data>
+    <data name="UnexpectedErrorSigningIn" xml:space="preserve">
+        <value>An unexpected error occurred while signing in.</value>
+    </data>
+    <data name="CreateTokenSummary" xml:space="preserve">
+        <value>Sign in</value>
+    </data>
+    <data name="CreateTokenDescription" xml:space="preserve">
+        <value>Signs in with a username and a password and returns a bearer token to send in the Authorization header.</value>
+    </data>
+    <data name="SignInResourceSchema" xml:space="preserve">
+        <value>Credentials to sign in</value>
+    </data>
+    <data name="DriverIdentityMissingDetail" xml:space="preserve">
+        <value>The token does not include the driver_id claim required for drivers.</value>
+    </data>
+    <data name="AlertNotOwnedDetail" xml:space="preserve">
+        <value>The alert does not belong to the driver.</value>
+    </data>
+    <data name="AlertCancelNotAllowedDetail" xml:space="preserve">
+        <value>A driver can only cancel a pending alert within 5 seconds of its creation.</value>
+    </data>
+    <data name="RecordNotOwnedDetail" xml:space="preserve">
+        <value>You can only create or modify records that belong to you.</value>
+    </data>
 </root>

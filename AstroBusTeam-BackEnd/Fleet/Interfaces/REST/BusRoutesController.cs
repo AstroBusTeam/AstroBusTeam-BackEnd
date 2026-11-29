@@ -6,6 +6,7 @@ using AstroBusTeamBackEnd.Fleet.Domain.Model.Queries;
 using AstroBusTeamBackEnd.Fleet.Interfaces.REST.Resources;
 using AstroBusTeamBackEnd.Fleet.Interfaces.REST.Transform;
 using AstroBusTeamBackEnd.Resources;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
@@ -28,6 +29,7 @@ public class BusRoutesController(
     /// <summary>
     ///     Creates a route.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpPost]
     [ProducesResponseType(typeof(BusRouteResource), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
@@ -104,6 +106,7 @@ public class BusRoutesController(
     /// <summary>
     ///     Updates a route.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpPut("{id}")]
     [ProducesResponseType(typeof(BusRouteResource), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
@@ -141,6 +144,7 @@ public class BusRoutesController(
     /// <summary>
     ///     Deletes a route.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]

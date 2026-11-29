@@ -1,5 +1,6 @@
 using AstroBusTeamBackEnd.Fleet.Interfaces.ACL;
 using AstroBusTeamBackEnd.Iam.Application.Errors;
+using AstroBusTeamBackEnd.Iam.Application.Internal.OutboundServices;
 using AstroBusTeamBackEnd.Iam.Application.Services;
 using AstroBusTeamBackEnd.Iam.Domain.Model.Commands;
 using AstroBusTeamBackEnd.Iam.Domain.Model.ValueObjects;
@@ -15,9 +16,11 @@ namespace AstroBusTeamBackEnd.Iam.Application.Internal.CommandServices;
 ///     anti-corruption layer facade.
 /// </remarks>
 /// <param name="fleetContextFacade">Facade of the Fleet bounded context.</param>
+/// <param name="tokenService">Service that issues the bearer token of the verified driver.</param>
 /// <param name="logger">Logger for diagnostic and error reporting.</param>
 public class DriverVerificationCommandService(
     IFleetContextFacade fleetContextFacade,
+    ITokenService tokenService,
     ILogger<DriverVerificationCommandService> logger)
     : IDriverVerificationCommandService
 {
@@ -55,9 +58,12 @@ public class DriverVerificationCommandService(
                 return new Result<DriverIdentity, VerifyDriverError>.Failure(VerifyDriverError.AssignedVehicleNotFound);
             }
 
+            var token = tokenService.GenerateToken($"driver-{driver.Id}", driver.EmployeeCode, UserRoles.Driver,
+                driver.Id);
+
             return new Result<DriverIdentity, VerifyDriverError>.Success(
                 new DriverIdentity(driver.Id, driver.EmployeeCode, driver.FullName, vehicle.Id, vehicle.Code,
-                    assignment.Route));
+                    assignment.Route, token.Value, token.ExpiresAt));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

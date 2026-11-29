@@ -18,10 +18,11 @@ public class AlertRepository(AppDbContext context)
     : BaseRepository<Alert>(context), IAlertRepository
 {
     /// <inheritdoc />
-    public async Task<IEnumerable<Alert>> FindAllAsync(AlertStatus? status = null, CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<Alert>> FindAllAsync(AlertStatus? status = null, int? driverId = null, CancellationToken cancellationToken = default)
     {
         var query = Context.Set<Alert>().AsQueryable();
         if (status is not null) query = query.Where(a => a.Status == status);
+        if (driverId is not null) query = query.Where(a => a.DriverId == driverId);
         return await query.OrderBy(a => a.Id).ToListAsync(cancellationToken);
     }
 

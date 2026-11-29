@@ -16,7 +16,7 @@ public class AlertQueryService(IAlertRepository alertRepository) : IAlertQuerySe
 {
     /// <inheritdoc />
     public async Task<IEnumerable<Alert>> Handle(GetAllAlertsQuery query, CancellationToken cancellationToken = default) =>
-        await alertRepository.FindAllAsync(query.Status, cancellationToken);
+        await alertRepository.FindAllAsync(query.Status, query.DriverId, cancellationToken);
 
     /// <inheritdoc />
     public async Task<Alert?> Handle(GetAlertByIdQuery query, CancellationToken cancellationToken = default) =>

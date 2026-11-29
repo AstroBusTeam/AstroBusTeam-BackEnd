@@ -1,3 +1,4 @@
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using System.Net.Mime;
 using AstroBusTeamBackEnd.Iam.Application.Services;
 using AstroBusTeamBackEnd.Iam.Interfaces.REST.Resources;
@@ -32,6 +33,7 @@ public class AuthenticationController(
     /// <returns>
     ///     A response as an action result containing the verified identity, or an error response.
     /// </returns>
+    [AllowAnonymous]
     [HttpPost("driver-verification")]
     [ProducesResponseType(typeof(DriverIdentityResource), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
