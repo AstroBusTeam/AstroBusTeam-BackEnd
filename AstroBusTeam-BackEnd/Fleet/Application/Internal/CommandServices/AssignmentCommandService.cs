@@ -80,7 +80,9 @@ public class AssignmentCommandService(
             return new Result<Assignment, CreateAssignmentError>.Failure(
                 CreateAssignmentError.VehicleInMaintenance);
         }
-
+        // A driver and a vehicle can only have one active assignment at a time.
+        // Inactive (historical) assignments are not limited. The unique indexes on
+        // ActiveDriverId and ActiveVehicleId remain as the last guard against concurrent requests.
         if (command.Status.IsActive && await assignmentRepository.FindActiveByDriverIdAsync(command.DriverId, cancellationToken) is not null)
         {
             logger.LogWarning(
