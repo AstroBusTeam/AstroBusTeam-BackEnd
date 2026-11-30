@@ -70,6 +70,8 @@ public partial class VehiclePosition
     private void Validate()
     {
         Guard.AtLeast(VehicleId, 1, nameof(VehicleId));
+        // ShiftId is optional: a vehicle can report its position outside a shift,
+        // so the identifier is only checked when it is present.
         if (ShiftId is not null) Guard.AtLeast(ShiftId.Value, 1, nameof(ShiftId));
         Guard.InRange(Latitude, -90.0, 90.0, nameof(Latitude));
         Guard.InRange(Longitude, -180.0, 180.0, nameof(Longitude));
