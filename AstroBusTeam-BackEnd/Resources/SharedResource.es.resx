@@ -1566,4 +1566,58 @@
     <data name="UpdateAssignmentDescription" xml:space="preserve">
         <value>Cambia el estado y la fecha de fin de una asignación, por ejemplo para liberar al conductor y al vehículo.</value>
     </data>
+    <data name="UnauthorizedTitle" xml:space="preserve">
+        <value>No autorizado</value>
+    </data>
+    <data name="UnauthorizedDetail" xml:space="preserve">
+        <value>Se requiere un token válido. Inicia sesión y envíalo en el encabezado Authorization.</value>
+    </data>
+    <data name="ForbiddenTitle" xml:space="preserve">
+        <value>Acceso denegado</value>
+    </data>
+    <data name="ForbiddenDetail" xml:space="preserve">
+        <value>Tu rol no tiene permiso para realizar esta operación.</value>
+    </data>
+    <data name="RequiredSignInUsername" xml:space="preserve">
+        <value>El nombre de usuario es obligatorio.</value>
+    </data>
+    <data name="RequiredSignInPassword" xml:space="preserve">
+        <value>La contraseña es obligatoria.</value>
+    </data>
+    <data name="SignInUnauthorizedTitle" xml:space="preserve">
+        <value>Credenciales inválidas</value>
+    </data>
+    <data name="SignInInvalidCredentials" xml:space="preserve">
+        <value>El usuario o la contraseña son incorrectos.</value>
+    </data>
+    <data name="SignInForbiddenTitle" xml:space="preserve">
+        <value>Usuario no permitido</value>
+    </data>
+    <data name="SignInInactiveUser" xml:space="preserve">
+        <value>El usuario está inactivo.</value>
+    </data>
+    <data name="UnexpectedErrorSigningIn" xml:space="preserve">
+        <value>Ocurrió un error inesperado al iniciar sesión.</value>
+    </data>
+    <data name="CreateTokenSummary" xml:space="preserve">
+        <value>Iniciar sesión</value>
+    </data>
+    <data name="CreateTokenDescription" xml:space="preserve">
+        <value>Inicia sesión con usuario y contraseña y devuelve un token que se envía en el encabezado Authorization.</value>
+    </data>
+    <data name="SignInResourceSchema" xml:space="preserve">
+        <value>Credenciales para iniciar sesión</value>
+    </data>
+    <data name="DriverIdentityMissingDetail" xml:space="preserve">
+        <value>El token no incluye el claim driver_id que se exige a los conductores.</value>
+    </data>
+    <data name="AlertNotOwnedDetail" xml:space="preserve">
+        <value>La alerta no pertenece al conductor.</value>
+    </data>
+    <data name="AlertCancelNotAllowedDetail" xml:space="preserve">
+        <value>Un conductor solo puede cancelar una alerta pendiente dentro de los 5 segundos posteriores a su creación.</value>
+    </data>
+    <data name="RecordNotOwnedDetail" xml:space="preserve">
+        <value>Solo puede crear o modificar registros que le pertenecen.</value>
+    </data>
 </root>

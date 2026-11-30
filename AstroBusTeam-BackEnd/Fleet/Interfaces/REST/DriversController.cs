@@ -1,3 +1,4 @@
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using System.Net.Mime;
 using AstroBusTeamBackEnd.Fleet.Application.Services;
 using AstroBusTeamBackEnd.Fleet.Domain.Model.Queries;
@@ -37,6 +38,7 @@ public class DriversController(
     /// <returns>
     ///     A response as an action result containing the created driver, or an error response if it was not created.
     /// </returns>
+    [Authorize("admin", "operator")]
     [HttpPost]
     [ProducesResponseType(typeof(DriverResource), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
@@ -128,6 +130,7 @@ public class DriversController(
     /// <returns>
     ///     A response as an action result containing the updated driver, or an error response if it was not updated.
     /// </returns>
+    [Authorize("admin", "operator")]
     [HttpPut("{id}")]
     [ProducesResponseType(typeof(DriverResource), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
@@ -168,6 +171,7 @@ public class DriversController(
     /// <param name="id">The driver ID</param>
     /// <param name="cancellationToken">Token to cancel the asynchronous operation.</param>
     /// <returns>An empty JSON object when the driver was deleted, or an error response.</returns>
+    [Authorize("admin", "operator")]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]

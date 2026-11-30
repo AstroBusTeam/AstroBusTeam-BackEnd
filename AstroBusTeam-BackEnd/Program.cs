@@ -11,10 +11,18 @@ using AstroBusTeamBackEnd.Fleet.Infrastructure.Persistence.EFC.Repositories;
 using AstroBusTeamBackEnd.Fleet.Interfaces.ACL.Services;
 using AstroBusTeamBackEnd.Fleet.Interfaces.ACL;
 using AstroBusTeamBackEnd.Iam.Application.Internal.CommandServices;
+using AstroBusTeamBackEnd.Iam.Application.Internal.OutboundServices;
 using AstroBusTeamBackEnd.Iam.Application.Internal.QueryServices;
 using AstroBusTeamBackEnd.Iam.Application.Services;
+using AstroBusTeamBackEnd.Iam.Domain.Model.Aggregates;
+using AstroBusTeamBackEnd.Iam.Domain.Model.Commands;
 using AstroBusTeamBackEnd.Iam.Domain.Repositories;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Hashing.BCrypt.Services;
 using AstroBusTeamBackEnd.Iam.Infrastructure.Persistence.EFC.Repositories;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Attributes;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Extensions;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Tokens.Jwt.Configuration;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Tokens.Jwt.Services;
 using AstroBusTeamBackEnd.Operations.Application.Internal.CommandServices;
 using AstroBusTeamBackEnd.Operations.Application.Internal.QueryServices;
 using AstroBusTeamBackEnd.Operations.Application.Services;
@@ -23,6 +31,7 @@ using AstroBusTeamBackEnd.Operations.Infrastructure.Persistence.EFC.Repositories
 using AstroBusTeamBackEnd.Resources;
 using AstroBusTeamBackEnd.Shared.Domain.Repositories;
 using AstroBusTeamBackEnd.Shared.Infrastructure.Interfaces.ASP.Configuration;
+using AstroBusTeamBackEnd.Shared.Infrastructure.Interfaces.ASP.OpenApi;
 using AstroBusTeamBackEnd.Shared.Infrastructure.Persistence.EFC.Configuration;
 using AstroBusTeamBackEnd.Shared.Infrastructure.Persistence.EFC.Repositories;
 using Microsoft.AspNetCore.Mvc;
@@ -41,8 +50,21 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 // Localization Configuration
 builder.Services.AddLocalization();
 
+// JWT settings. The secret comes from the environment (TokenSettings__Secret) in production.
+builder.Services.Configure<TokenSettings>(builder.Configuration.GetSection(TokenSettings.SectionName));
+var tokenSecret = builder.Configuration[$"{TokenSettings.SectionName}:Secret"];
+if (string.IsNullOrWhiteSpace(tokenSecret) || tokenSecret.Length < TokenSettings.MinimumSecretLength)
+    throw new InvalidOperationException(
+        $"{TokenSettings.SectionName}:Secret is not configured or is shorter than {TokenSettings.MinimumSecretLength} characters. " +
+        "Set the environment variable TokenSettings__Secret.");
+
 // Configure Kebab Case Route Naming Convention
-builder.Services.AddControllers(options => options.Conventions.Add(new KebabCaseRouteNamingConvention()))
+// Every endpoint requires a bearer token unless it is marked with [AllowAnonymous].
+builder.Services.AddControllers(options =>
+    {
+        options.Conventions.Add(new KebabCaseRouteNamingConvention());
+        options.Filters.Add(new AuthorizeAttribute());
+    })
     .AddDataAnnotationsLocalization(options =>
         options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)))
     .ConfigureApiBehaviorOptions(options =>
@@ -97,6 +119,7 @@ builder.Services.AddOpenApi(options =>
 {
     options.AddOperationTransformer(LocalizedOpenApiAssembler.TransformOperationAsync);
     options.AddSchemaTransformer(LocalizedOpenApiAssembler.TransformSchemaAsync);
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
 });
 
 // Add Database Connection
@@ -174,6 +197,9 @@ builder.Services.AddScoped<IControlCenterCommandService, ControlCenterCommandSer
 builder.Services.AddScoped<IControlCenterQueryService, ControlCenterQueryService>();
 
 // IAM Bounded Context Injection Configuration
+builder.Services.AddScoped<IHashingService, HashingService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<ISignInCommandService, SignInCommandService>();
 builder.Services.AddScoped<IDriverVerificationCommandService, DriverVerificationCommandService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserCommandService, UserCommandService>();
@@ -191,7 +217,20 @@ using (var scope = app.Services.CreateScope())
     await DatabaseViews.CreateAsync(context, app.Logger);
 
     if (builder.Configuration.GetValue<bool>("Database:SeedSampleData"))
-        await DatabaseSeeder.SeedAsync(context);
+        await DatabaseSeeder.SeedAsync(context, services.GetRequiredService<IHashingService>());
+
+    // First start of an empty database: create the initial administrator from the environment so someone can sign in.
+    // Set Bootstrap__AdminUsername and Bootstrap__AdminPassword (minimum 8 characters) and remove them afterwards.
+    var bootstrapUsername = builder.Configuration["Bootstrap:AdminUsername"];
+    var bootstrapPassword = builder.Configuration["Bootstrap:AdminPassword"];
+    if (!string.IsNullOrWhiteSpace(bootstrapUsername) && !string.IsNullOrWhiteSpace(bootstrapPassword) &&
+        !await context.Set<User>().AnyAsync())
+    {
+        context.Set<User>().Add(new User(new CreateUserCommand(bootstrapUsername,
+            services.GetRequiredService<IHashingService>().HashPassword(bootstrapPassword), "admin", null, true)));
+        await context.SaveChangesAsync();
+        app.Logger.LogInformation("Initial administrator {Username} created", bootstrapUsername);
+    }
 }
 
 // Configure the HTTP request pipeline.
@@ -210,6 +249,9 @@ app.UseRequestLocalization(localizationOptions);
 if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 
 app.UseCors("Frontend");
+
+// Reads the bearer token and stores the caller identity; the [Authorize] filter enforces it.
+app.UseRequestAuthorization();
 
 app.UseAuthorization();
 

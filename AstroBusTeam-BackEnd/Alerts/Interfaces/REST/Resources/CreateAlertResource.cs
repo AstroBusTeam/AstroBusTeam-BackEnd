@@ -10,9 +10,9 @@ namespace AstroBusTeamBackEnd.Alerts.Interfaces.REST.Resources;
 public record CreateAlertResource(
     int VehicleId,
     int AlertTypeId,
-    int ReceiverId,
     double Latitude,
     double Longitude,
+    int ReceiverId,
     int? DriverId = null,
     int? ShiftId = null,
     string? Code = null,

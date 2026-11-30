@@ -15,5 +15,5 @@ public static class DriverIdentityResourceFromValueObjectAssembler
     /// <returns>A DriverIdentityResource assembled from the DriverIdentity</returns>
     public static DriverIdentityResource ToResourceFromValueObject(DriverIdentity identity) =>
         new(identity.DriverId, identity.EmployeeCode, identity.FullName, identity.VehicleId, identity.VehicleCode,
-            identity.Route);
+            identity.Route, identity.Token, identity.ExpiresAt);
 }

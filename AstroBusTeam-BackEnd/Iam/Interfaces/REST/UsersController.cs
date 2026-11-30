@@ -1,5 +1,7 @@
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
+using AstroBusTeamBackEnd.Iam.Application.Internal.OutboundServices;
 using AstroBusTeamBackEnd.Iam.Application.Services;
 using AstroBusTeamBackEnd.Iam.Domain.Model.Commands;
 using AstroBusTeamBackEnd.Iam.Domain.Model.Queries;
@@ -15,12 +17,14 @@ namespace AstroBusTeamBackEnd.Iam.Interfaces.REST;
 ///     REST controller for users
 /// </summary>
 [ApiController]
+[Authorize("admin")]
 [Route("api/v1/[controller]")]
 [Produces(MediaTypeNames.Application.Json)]
 [Tags("Users")]
 public class UsersController(
     IUserCommandService commandService,
     IUserQueryService queryService,
+    IHashingService hashingService,
     IStringLocalizer<SharedResource> localizer,
     ILogger<UsersController> logger)
     : ControllerBase
@@ -38,7 +42,7 @@ public class UsersController(
     {
         try
         {
-            var command = CreateUserCommandFromResourceAssembler.ToCommandFromResource(resource);
+            var command = CreateUserCommandFromResourceAssembler.ToCommandFromResource(resource, hashingService);
             var result = await commandService.Handle(command, cancellationToken);
             return ActionResultFromCreateUserResultAssembler.ToActionResultFromCreateUserResult(
                 result,
@@ -115,7 +119,7 @@ public class UsersController(
     {
         try
         {
-            var command = UpdateUserCommandFromResourceAssembler.ToCommandFromResource(id, resource);
+            var command = UpdateUserCommandFromResourceAssembler.ToCommandFromResource(id, resource, hashingService);
             var result = await commandService.Handle(command, cancellationToken);
             return ActionResultFromUpdateUserResultAssembler.ToActionResultFromUpdateUserResult(result, this, localizer);
         }

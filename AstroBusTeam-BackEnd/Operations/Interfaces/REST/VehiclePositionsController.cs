@@ -6,6 +6,8 @@ using AstroBusTeamBackEnd.Operations.Domain.Model.Queries;
 using AstroBusTeamBackEnd.Operations.Interfaces.REST.Resources;
 using AstroBusTeamBackEnd.Operations.Interfaces.REST.Transform;
 using AstroBusTeamBackEnd.Resources;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Attributes;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
@@ -21,6 +23,7 @@ namespace AstroBusTeamBackEnd.Operations.Interfaces.REST;
 public class VehiclePositionsController(
     IVehiclePositionCommandService commandService,
     IVehiclePositionQueryService queryService,
+    IShiftQueryService shiftQueryService,
     IStringLocalizer<SharedResource> localizer,
     ILogger<VehiclePositionsController> logger)
     : ControllerBase
@@ -38,6 +41,16 @@ public class VehiclePositionsController(
     {
         try
         {
+            var principal = HttpContext.GetPrincipal();
+            if (!principal.IsStaff())
+            {
+                if (!principal.TryGetDriverId(out var ownDriverId)) return DriverIdentityMissing();
+                var shift = resource.ShiftId is null
+                    ? null
+                    : await shiftQueryService.Handle(new GetShiftByIdQuery(resource.ShiftId.Value), cancellationToken);
+                if (shift is null || shift.DriverId != ownDriverId || shift.VehicleId != resource.VehicleId)
+                    return NotOwned();
+            }
             var command = CreateVehiclePositionCommandFromResourceAssembler.ToCommandFromResource(resource);
             var result = await commandService.Handle(command, cancellationToken);
             return ActionResultFromCreateVehiclePositionResultAssembler.ToActionResultFromCreateVehiclePositionResult(
@@ -106,6 +119,7 @@ public class VehiclePositionsController(
     /// <summary>
     ///     Updates a vehicle position.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpPut("{id}")]
     [ProducesResponseType(typeof(VehiclePositionResource), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
@@ -143,6 +157,7 @@ public class VehiclePositionsController(
     /// <summary>
     ///     Deletes a vehicle position.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
@@ -168,5 +183,23 @@ public class VehiclePositionsController(
                 detail: localizer["UnexpectedErrorDeletingVehiclePosition"].Value,
                 statusCode: 500);
         }
+    }
+
+    // a driver without the driver_id claim cannot write operations data
+    private ObjectResult DriverIdentityMissing()
+    {
+        return Problem(
+            title: localizer["ForbiddenTitle"].Value,
+            detail: localizer["DriverIdentityMissingDetail"].Value,
+            statusCode: 403);
+    }
+
+    // a driver can only write records that belong to them
+    private ObjectResult NotOwned()
+    {
+        return Problem(
+            title: localizer["ForbiddenTitle"].Value,
+            detail: localizer["RecordNotOwnedDetail"].Value,
+            statusCode: 403);
     }
 }

@@ -35,22 +35,16 @@ public static class ActionResultFromVerifyDriverResultAssembler
                         controller.NotFound(localizer["VerifyDriverNotFound"].Value),
 
                     VerifyDriverError.DriverNotActive =>
-                        controller.Problem(
-                            title: localizer["VerifyDriverForbiddenTitle"].Value,
-                            detail: localizer["VerifyDriverNotActive"].Value,
-                            statusCode: 403),
+                        Forbidden(controller, localizer["VerifyDriverForbiddenTitle"].Value, localizer["VerifyDriverNotActive"].Value,
+                            "driver-not-active"),
 
                     VerifyDriverError.NoActiveAssignment =>
-                        controller.Problem(
-                            title: localizer["VerifyDriverForbiddenTitle"].Value,
-                            detail: localizer["VerifyDriverNoActiveAssignment"].Value,
-                            statusCode: 403),
+                        Forbidden(controller, localizer["VerifyDriverForbiddenTitle"].Value, localizer["VerifyDriverNoActiveAssignment"].Value,
+                            "no-active-assignment"),
 
                     VerifyDriverError.AssignedVehicleNotFound =>
-                        controller.Problem(
-                            title: localizer["VerifyDriverForbiddenTitle"].Value,
-                            detail: localizer["VerifyDriverAssignedVehicleNotFound"].Value,
-                            statusCode: 403),
+                        Forbidden(controller, localizer["VerifyDriverForbiddenTitle"].Value, localizer["VerifyDriverAssignedVehicleNotFound"].Value,
+                            "assigned-vehicle-not-found"),
 
                     _ => controller.Problem(
                         title: localizer["UnexpectedServerError"].Value,
@@ -63,4 +57,11 @@ public static class ActionResultFromVerifyDriverResultAssembler
                 detail: localizer["UnexpectedErrorProcessingRequest"].Value,
                 statusCode: 500)
         };
+
+    private static ActionResult Forbidden(ControllerBase controller, string title, string detail, string code)
+    {
+        var problem = new ProblemDetails { Status = StatusCodes.Status403Forbidden, Title = title, Detail = detail };
+        problem.Extensions["code"] = code;
+        return controller.StatusCode(StatusCodes.Status403Forbidden, problem);
+    }
 }

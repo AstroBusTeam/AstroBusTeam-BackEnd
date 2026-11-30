@@ -19,6 +19,16 @@ public partial class Alert
     public const int MaxAttempts = 3;
 
     /// <summary>
+    ///     Seconds a driver has to cancel (delete) an alert he just emitted.
+    /// </summary>
+    public const int CancelWindowSeconds = 5;
+
+    /// <summary>
+    ///     Extra seconds tolerated on top of the cancellation window (network delay).
+    /// </summary>
+    public const int CancelToleranceSeconds = 2;
+
+    /// <summary>
     ///     Required by Entity Framework Core.
     /// </summary>
     protected Alert()
@@ -152,6 +162,24 @@ public partial class Alert
         Notes = command.Notes;
         Normalize();
         Validate();
+    }
+
+    /// <summary>
+    ///     Indicates whether the alert was emitted by the given driver.
+    /// </summary>
+    public bool IsOwnedBy(int driverId)
+    {
+        return DriverId == driverId;
+    }
+
+    /// <summary>
+    ///     Indicates whether a driver can still cancel the alert: it must be pending and still inside the
+    ///     cancellation window (plus the tolerance).
+    /// </summary>
+    /// <param name="now">The current local time.</param>
+    public bool CanBeCancelledByDriver(DateTime now)
+    {
+        return Status.IsPending && now - CreatedAt <= TimeSpan.FromSeconds(CancelWindowSeconds + CancelToleranceSeconds);
     }
 
     private void Normalize()

@@ -67,6 +67,14 @@ public partial class User
         Validate();
     }
 
+    /// <summary>
+    ///     Registers a successful sign-in of the user.
+    /// </summary>
+    public void RegisterLogin()
+    {
+        LastLoginAt = DateTime.UtcNow;
+    }
+
     private void Validate()
     {
         Guard.NotBlank(Username, nameof(Username));

@@ -6,6 +6,7 @@ using AstroBusTeamBackEnd.Alerts.Domain.Model.Queries;
 using AstroBusTeamBackEnd.Alerts.Interfaces.REST.Resources;
 using AstroBusTeamBackEnd.Alerts.Interfaces.REST.Transform;
 using AstroBusTeamBackEnd.Resources;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
@@ -28,6 +29,7 @@ public class AlertAttemptsController(
     /// <summary>
     ///     Creates a alert attempt.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpPost]
     [ProducesResponseType(typeof(AlertAttemptResource), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
@@ -68,6 +70,7 @@ public class AlertAttemptsController(
     /// <summary>
     ///     Lists alert attempts.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<AlertAttemptResource>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
@@ -91,6 +94,7 @@ public class AlertAttemptsController(
     /// <summary>
     ///     Gets a alert attempt by identifier.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(AlertAttemptResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -105,6 +109,7 @@ public class AlertAttemptsController(
     /// <summary>
     ///     Updates a alert attempt.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpPut("{id}")]
     [ProducesResponseType(typeof(AlertAttemptResource), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
@@ -142,6 +147,7 @@ public class AlertAttemptsController(
     /// <summary>
     ///     Deletes a alert attempt.
     /// </summary>
+    [Authorize("admin", "operator")]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]

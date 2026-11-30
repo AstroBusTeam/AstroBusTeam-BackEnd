@@ -6,6 +6,7 @@ using AstroBusTeamBackEnd.Operations.Domain.Model.Commands;
 using AstroBusTeamBackEnd.Operations.Interfaces.REST.Resources;
 using AstroBusTeamBackEnd.Operations.Interfaces.REST.Transform;
 using AstroBusTeamBackEnd.Resources;
+using AstroBusTeamBackEnd.Iam.Infrastructure.Pipeline.Middleware.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
@@ -47,6 +48,12 @@ public class ShiftsController(
     {
         try
         {
+            var principal = HttpContext.GetPrincipal();
+            if (!principal.IsStaff())
+            {
+                if (!principal.TryGetDriverId(out var ownDriverId)) return DriverIdentityMissing();
+                if (resource.DriverId != ownDriverId) return NotOwned();
+            }
             var command = CreateShiftCommandFromResourceAssembler.ToCommandFromResource(resource);
             var result = await shiftCommandService.Handle(command, cancellationToken);
             return ActionResultFromCreateShiftResultAssembler.ToActionResultFromCreateShiftResult(
@@ -139,6 +146,14 @@ public class ShiftsController(
     {
         try
         {
+            var principal = HttpContext.GetPrincipal();
+            if (!principal.IsStaff())
+            {
+                if (!principal.TryGetDriverId(out var ownDriverId)) return DriverIdentityMissing();
+                var shift = await shiftQueryService.Handle(new GetShiftByIdQuery(id), cancellationToken);
+                if (shift is null) return NotFound();
+                if (shift.DriverId != ownDriverId || resource.DriverId != ownDriverId) return NotOwned();
+            }
             var command = UpdateShiftCommandFromResourceAssembler.ToCommandFromResource(id, resource);
             var result = await shiftCommandService.Handle(command, cancellationToken);
             return ActionResultFromUpdateShiftResultAssembler.ToActionResultFromUpdateShiftResult(result, this, localizer);
@@ -160,5 +175,23 @@ public class ShiftsController(
                 detail: localizer["UnexpectedErrorUpdatingShift"].Value,
                 statusCode: 500);
         }
+    }
+
+    // a driver without the driver_id claim cannot write operations data
+    private ObjectResult DriverIdentityMissing()
+    {
+        return Problem(
+            title: localizer["ForbiddenTitle"].Value,
+            detail: localizer["DriverIdentityMissingDetail"].Value,
+            statusCode: 403);
+    }
+
+    // a driver can only write records that belong to them
+    private ObjectResult NotOwned()
+    {
+        return Problem(
+            title: localizer["ForbiddenTitle"].Value,
+            detail: localizer["RecordNotOwnedDetail"].Value,
+            statusCode: 403);
     }
 }

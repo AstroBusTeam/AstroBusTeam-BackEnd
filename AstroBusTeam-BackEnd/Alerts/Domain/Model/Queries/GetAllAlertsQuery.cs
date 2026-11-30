@@ -6,4 +6,5 @@ namespace AstroBusTeamBackEnd.Alerts.Domain.Model.Queries;
 ///     Query to get all alerts, optionally filtered
 /// </summary>
 /// <param name="Status">Optional filter by status</param>
-public record GetAllAlertsQuery(AlertStatus? Status = null);
+/// <param name="DriverId">Optional driver identifier used to filter the alerts.</param>
+public record GetAllAlertsQuery(AlertStatus? Status = null, int? DriverId = null);
