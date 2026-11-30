@@ -110,8 +110,36 @@ public partial class Assignment
         Validate();
     }
 
+    /// <summary>
+    ///     Copies <see cref="DriverId" /> and <see cref="VehicleId" /> into <see cref="ActiveDriverId" /> and
+    ///     <see cref="ActiveVehicleId" /> while the assignment is active, and clears them otherwise.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Business rule: a driver and a vehicle can each have only one active assignment at a time, while
+    ///         any number of inactive (historical) assignments is allowed.
+    ///     </para>
+    ///     <para>
+    ///         The database enforces this rule with a unique index on <c>active_driver_id</c> and another on
+    ///         <c>active_vehicle_id</c> (see the Fleet <c>ModelBuilderExtensions</c>). A unique index on
+    ///         <c>driver_id</c> would also block the historical rows, but MySQL allows any number of <c>NULL</c>
+    ///         values in a unique index. Since an inactive assignment stores <c>NULL</c> in these columns, only the
+    ///         active row takes part in the uniqueness check.
+    ///     </para>
+    ///     <para>
+    ///         The command service already checks for an existing active assignment before saving, but two
+    ///         concurrent requests can both pass that check. The unique index is the guard that rejects the second
+    ///         one (duplicate key error 1062).
+    ///     </para>
+    ///     <para>
+    ///         Every change to <see cref="Status" /> must call this method; otherwise these columns drift out of
+    ///         sync with the status. Do not remove these properties as "redundant": they exist only for the index.
+    ///     </para>
+    /// </remarks>
     private void SyncActiveKeys()
     {
+        // Active: the row takes part in the unique index and blocks a second active assignment.
+        // Inactive: NULL frees the driver and the vehicle for a new assignment.
         ActiveDriverId = Status.IsActive ? DriverId : null;
         ActiveVehicleId = Status.IsActive ? VehicleId : null;
     }
