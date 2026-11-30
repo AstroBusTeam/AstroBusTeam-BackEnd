@@ -44,6 +44,9 @@ public class DriverVerificationCommandService(
                 return new Result<DriverIdentity, VerifyDriverError>.Failure(VerifyDriverError.DriverNotActive);
             }
 
+            // A driver can only verify their identity while they have an active assignment:
+            // the vehicle and route returned to the driver come from that assignment, so without
+            // one there is nothing for the driver to operate.
             var assignment = await fleetContextFacade.FindActiveAssignmentByDriverIdAsync(driver.Id, cancellationToken);
             if (assignment is null)
             {
