@@ -31,6 +31,9 @@ public class SignInCommandService(
         try
         {
             var user = await repository.FindByUsernameAsync(command.Username.Trim(), cancellationToken);
+            // An unknown username and a wrong password return the same error on purpose,
+            // so the response does not reveal which usernames exist. The active check runs
+            // only after the password is verified, for the same reason.
             if (user is null || !hashingService.VerifyPassword(command.Password, user.PasswordHash))
             {
                 logger.LogWarning("Sign-in failed: invalid credentials");
