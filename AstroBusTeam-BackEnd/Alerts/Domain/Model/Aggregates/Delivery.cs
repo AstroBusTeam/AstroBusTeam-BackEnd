@@ -35,6 +35,8 @@ public partial class Delivery
         RecipientId = command.RecipientId;
         ChannelId = command.ChannelId;
         AlertTypeId = command.AlertTypeId;
+        // The priority is normalized to lowercase so that values like "High" or " high "
+        // match the accepted values in Priorities.
         Priority = command.Priority.Trim().ToLowerInvariant();
         Status = command.Status;
         SentAt = command.SentAt;

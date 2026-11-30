@@ -127,6 +127,8 @@ public class ShiftCommandService(
                 UpdateShiftError.ShiftNotFound);
         }
 
+        // Business rule: a shift that has ended cannot be set back to active.
+        // To keep working, the driver must start a new shift.
         if (!entity.Status.IsActive && command.Status.IsActive)
         {
             logger.LogWarning(
