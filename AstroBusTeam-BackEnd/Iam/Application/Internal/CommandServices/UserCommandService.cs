@@ -85,6 +85,8 @@ public class UserCommandService(
                 UpdateUserError.UserNotFound);
         }
 
+        // The username must stay unique, but the user being updated is excluded from the check,
+        // so an update that keeps the same username is not rejected as a duplicate.
         if (await repository.FindByUsernameAsync(command.Username, cancellationToken) is { } duplicate && duplicate.Id != entity.Id)
         {
             logger.LogWarning("Duplicate Username rejected while updating user {Id}", command.Id);

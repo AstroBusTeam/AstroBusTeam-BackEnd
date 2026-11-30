@@ -45,6 +45,7 @@ public class DriverCommandService(
         {
             logger.LogWarning(
                 "Duplicate DNI rejected for driver with DNI {Dni}",
+                // Masks the DNI to avoid exposing personal identification data in application logs.
                 command.Dni.MaskedForLogging());
             return new Result<Driver, CreateDriverError>.Failure(
                 CreateDriverError.DuplicateDni);
@@ -63,6 +64,7 @@ public class DriverCommandService(
             return new Result<Driver, CreateDriverError>.Failure(
                 CreateDriverError.InvalidData);
         }
+        // Handles duplicate key violations that may occur despite the initial uniqueness checks.
         catch (DbUpdateException ex) when (ex.IsDuplicateKeyViolation())
         {
             logger.LogWarning(ex, "Duplicate key violation while creating driver");
@@ -98,7 +100,7 @@ public class DriverCommandService(
             return new Result<Driver, UpdateDriverError>.Failure(
                 UpdateDriverError.DriverNotFound);
         }
-
+        // Allows drivers to retain their current employee code while preventing duplicates across different drivers.
         if (await driverRepository.FindByEmployeeCodeAsync(command.EmployeeCode, cancellationToken) is { } byCode && byCode.Id != entity.Id)
         {
             logger.LogWarning(
@@ -165,7 +167,7 @@ public class DriverCommandService(
             return new Result<Driver, DeleteDriverError>.Failure(
                 DeleteDriverError.DriverNotFound);
         }
-
+        // Prevents driver deletion while an active assignment is associated with the driver.
         if (await assignmentRepository.FindActiveByDriverIdAsync(entity.Id, cancellationToken) is not null)
         {
             logger.LogWarning(
@@ -181,6 +183,7 @@ public class DriverCommandService(
             await unitOfWork.CompleteAsync(cancellationToken);
             return new Result<Driver, DeleteDriverError>.Success(entity);
         }
+        // Converts foreign key constraint violations into a business error when related records prevent deletion.
         catch (DbUpdateException ex) when (ex.IsForeignKeyViolation())
         {
             logger.LogWarning(ex, "Driver {Id} cannot be deleted because it is referenced by other records", entity.Id);

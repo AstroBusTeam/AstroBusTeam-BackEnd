@@ -60,6 +60,7 @@ public partial class User
         ArgumentNullException.ThrowIfNull(command);
 
         Username = command.Username;
+        // A null PasswordHash means the password was not changed, so the current one is kept.
         if (command.PasswordHash is not null) PasswordHash = command.PasswordHash;
         Role = command.Role.Trim().ToLowerInvariant();
         DriverId = command.DriverId;

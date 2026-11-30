@@ -162,6 +162,8 @@ public partial class Shift
         if (EndTime is not null && EndTime < StartTime)
             throw new ArgumentException("EndTime cannot be earlier than StartTime.", nameof(EndTime));
 
+        // A shift in progress may not have an EndTime yet, but once it is closed
+        // (any status other than active) the EndTime is mandatory, so the duration can be computed.
         if (!Status.IsActive && EndTime is null)
             throw new ArgumentException("EndTime is required when the shift is not active.", nameof(EndTime));
 

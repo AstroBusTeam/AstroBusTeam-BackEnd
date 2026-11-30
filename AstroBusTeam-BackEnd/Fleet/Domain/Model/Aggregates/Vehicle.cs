@@ -99,6 +99,8 @@ public partial class Vehicle
     {
         ArgumentNullException.ThrowIfNull(command);
 
+        // LastPositionAt is refreshed only when the coordinates actually change, so editing
+        // other data (plate, model, status...) does not make an old position look recent.
         var positionChanged = CurrentLatitude != command.CurrentLatitude ||
                               CurrentLongitude != command.CurrentLongitude;
         Code = command.Code;

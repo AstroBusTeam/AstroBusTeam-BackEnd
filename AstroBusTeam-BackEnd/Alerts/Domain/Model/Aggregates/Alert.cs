@@ -176,14 +176,48 @@ public partial class Alert
     ///     Indicates whether a driver can still cancel the alert: it must be pending and still inside the
     ///     cancellation window (plus the tolerance).
     /// </summary>
-    /// <param name="now">The current local time.</param>
+    /// <remarks>
+    ///     <para>
+    ///         Business rule: a driver may press the alert button by mistake, so the driver gets a short window
+    ///         (<see cref="CancelWindowSeconds" />) to undo it. After that the alert stays in the history and only
+    ///         staff (administrators and operators) can change or delete it. This keeps a driver from erasing an
+    ///         alert that was real, for example one emitted under threat.
+    ///     </para>
+    ///     <para>
+    ///         <see cref="CancelToleranceSeconds" /> covers the network delay between the moment the driver taps
+    ///         "cancel" in the app and the moment the request reaches the server.
+    ///     </para>
+    ///     <para>
+    ///         Only a <c>pending</c> alert can be cancelled: once it is confirmed or escalated to <c>critical</c>
+    ///         someone is already acting on it.
+    ///     </para>
+    ///     <para>
+    ///         <paramref name="now" /> and <see cref="CreatedAt" /> must come from the same clock. When a driver
+    ///         creates an alert, <c>AlertsController</c> overwrites <see cref="CreatedAt" /> with
+    ///         <c>LocalClock.Now()</c> (server local time, no offset), so the caller must also pass
+    ///         <c>LocalClock.Now()</c> here. Passing <c>DateTime.UtcNow</c> would shift the window by the server's
+    ///         UTC offset (5 hours in Lima).
+    ///     </para>
+    ///     <para>
+    ///         This method only answers the question; the ownership check (<see cref="IsOwnedBy" />) and the
+    ///         deletion itself happen in <c>AlertsController.DeleteAlert</c>.
+    ///     </para>
+    /// </remarks>
+    /// <param name="now">The current server local time, from <c>LocalClock.Now()</c>.</param>
+    /// <returns>
+    ///     <c>true</c> if the alert is pending and no more than <see cref="CancelWindowSeconds" /> +
+    ///     <see cref="CancelToleranceSeconds" /> seconds have passed since it was created; otherwise <c>false</c>.
+    /// </returns>
     public bool CanBeCancelledByDriver(DateTime now)
     {
+        // Elapsed time since the alert was emitted, compared with the window plus the network tolerance (5 + 2 s).
         return Status.IsPending && now - CreatedAt <= TimeSpan.FromSeconds(CancelWindowSeconds + CancelToleranceSeconds);
     }
 
     private void Normalize()
     {
+        // Business rule: an alert that reaches the maximum number of attempts
+        // (MaxAttempts) without being confirmed is escalated to "critical".        
         if (Attempts >= MaxAttempts && Status.IsPending) Status = AlertStatus.Critical;
     }
 

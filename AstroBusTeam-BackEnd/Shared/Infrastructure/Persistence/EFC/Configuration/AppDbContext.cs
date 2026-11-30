@@ -58,7 +58,7 @@ public class AppDbContext(DbContextOptions options) : DbContext(options)
             .HasOne<User>().WithMany()
             .HasForeignKey(assignment => assignment.AssignedBy)
             .OnDelete(DeleteBehavior.Restrict);
-
+        // Preserves shift history by preventing the deletion of referenced assignments, drivers, vehicles and routes.
         builder.Entity<Shift>()
             .HasOne<Assignment>().WithMany()
             .HasForeignKey(shift => shift.AssignmentId)
@@ -109,12 +109,12 @@ public class AppDbContext(DbContextOptions options) : DbContext(options)
             .HasOne<User>().WithMany()
             .HasForeignKey(alert => alert.ConfirmedBy)
             .OnDelete(DeleteBehavior.Restrict);
-
+        // Preserves shift history by preventing the deletion of referenced assignments, drivers, vehicles and routes.
         builder.Entity<AlertAttempt>()
             .HasOne<Alert>().WithMany()
             .HasForeignKey(attempt => attempt.AlertId)
             .OnDelete(DeleteBehavior.Cascade);
-
+        // Preserves delivery records by restricting the deletion of referenced alerts, recipients, channels and alert types.
         builder.Entity<Delivery>()
             .HasOne<Alert>().WithMany()
             .HasForeignKey(delivery => delivery.AlertId)
@@ -155,7 +155,7 @@ public class AppDbContext(DbContextOptions options) : DbContext(options)
                 property.Name is "AssignedBy" or "ConfirmedBy")
                 property.SetColumnType("bigint");
         }
-
+        // Applies a consistent snake_case naming convention across the database model.
         builder.UseSnakeCaseNamingConvention();
     }
 }

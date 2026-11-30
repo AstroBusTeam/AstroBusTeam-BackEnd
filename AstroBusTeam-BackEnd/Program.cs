@@ -53,6 +53,7 @@ builder.Services.AddLocalization();
 // JWT settings. The secret comes from the environment (TokenSettings__Secret) in production.
 builder.Services.Configure<TokenSettings>(builder.Configuration.GetSection(TokenSettings.SectionName));
 var tokenSecret = builder.Configuration[$"{TokenSettings.SectionName}:Secret"];
+// Prevents application startup when the JWT signing secret is missing or does not meet the minimum length requirement.
 if (string.IsNullOrWhiteSpace(tokenSecret) || tokenSecret.Length < TokenSettings.MinimumSecretLength)
     throw new InvalidOperationException(
         $"{TokenSettings.SectionName}:Secret is not configured or is shorter than {TokenSettings.MinimumSecretLength} characters. " +
@@ -80,7 +81,7 @@ builder.Services.AddControllers(options =>
                 context.ModelState,
                 statusCode: StatusCodes.Status400BadRequest,
                 title: localizer["InvalidModelStateTitle"].Value);
-
+            // Returns validation failures using the standardized Problem Details response format.
             var result = new BadRequestObjectResult(problemDetails);
             result.ContentTypes.Add("application/problem+json");
             return result;
@@ -130,7 +131,7 @@ builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
     var connectionStringTemplate = builder.Configuration.GetConnectionString("DefaultConnection");
     if (string.IsNullOrWhiteSpace(connectionStringTemplate))
         throw new InvalidOperationException("Database connection string is not set in the configuration.");
-
+    // Resolves environment variable placeholders in the database connection string at runtime.
     var connectionString = Environment.ExpandEnvironmentVariables(connectionStringTemplate);
     if (string.IsNullOrWhiteSpace(connectionString))
         throw new InvalidOperationException("Database connection string is not set in the configuration.");
@@ -138,7 +139,7 @@ builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
     options.UseMySQL(connectionString)
         .UseLoggerFactory(serviceProvider.GetRequiredService<ILoggerFactory>())
         .EnableDetailedErrors();
-
+    // Restricts sensitive database logging to development environments to avoid exposing data in production logs.
     if (builder.Environment.IsDevelopment())
         options.EnableSensitiveDataLogging();
 });
@@ -215,7 +216,7 @@ using (var scope = app.Services.CreateScope())
     var context = services.GetRequiredService<AppDbContext>();
     context.Database.EnsureCreated();
     await DatabaseViews.CreateAsync(context, app.Logger);
-
+    // Seeds sample data only when explicitly enabled in the application configuration.
     if (builder.Configuration.GetValue<bool>("Database:SeedSampleData"))
         await DatabaseSeeder.SeedAsync(context, services.GetRequiredService<IHashingService>());
 
