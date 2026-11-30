@@ -184,6 +184,8 @@ public partial class Alert
 
     private void Normalize()
     {
+        // Business rule: an alert that reaches the maximum number of attempts
+        // (MaxAttempts) without being confirmed is escalated to "critical".        
         if (Attempts >= MaxAttempts && Status.IsPending) Status = AlertStatus.Critical;
     }
 
